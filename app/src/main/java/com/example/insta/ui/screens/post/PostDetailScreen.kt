@@ -1,6 +1,7 @@
 package com.example.insta.ui.screens.post
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -146,7 +147,7 @@ private fun PostContent(post: Post, author: User?, onOpenProfile: () -> Unit) {
         ) {
             author?.let { Avatar(user = it, size = 34.dp, onClick = onOpenProfile) }
             Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f).clickableNoIndication(onOpenProfile)) {
+            Column(Modifier.weight(1f).clickable(onClick = onOpenProfile)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(author?.username ?: "", fontWeight = FontWeight.SemiBold)
                     if (author?.isVerified == true) {
@@ -227,6 +228,3 @@ private fun CommentRow(comment: com.example.insta.data.model.Comment, user: User
         }
     }
 }
-
-private fun Modifier.clickableNoIndication(onClick: () -> Unit): Modifier =
-    this.then(androidx.compose.foundation.clickable(onClick = onClick))
