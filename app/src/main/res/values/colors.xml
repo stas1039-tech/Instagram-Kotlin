@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Russian tricolor -->
+    <color name="tricolor_blue">#0039A6</color>
+    <color name="tricolor_red">#D52B1E</color>
+    <color name="tricolor_white">#FFFFFF</color>
+</resources>
