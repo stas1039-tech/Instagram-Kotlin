@@ -31,7 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.collectAsState
 import com.example.insta.data.model.NotificationItem
 import com.example.insta.data.model.NotificationType
 import com.example.insta.ui.LocalAppContainer
@@ -42,8 +42,8 @@ import com.example.insta.ui.util.timeAgo
 @Composable
 fun NotificationsScreen(onBack: () -> Unit) {
     val container = LocalAppContainer.current
-    val notifications by container.repository.notifications.collectAsStateWithLifecycle()
-    val users by container.repository.users.collectAsStateWithLifecycle()
+    val notifications by container.repository.notifications.collectAsState(initial = emptyList())
+    val users by container.repository.users.collectAsState(initial = emptyList())
     val userById = remember(users) { users.associateBy { it.id } }
 
     LaunchedEffect(Unit) { container.repository.markNotificationsRead() }

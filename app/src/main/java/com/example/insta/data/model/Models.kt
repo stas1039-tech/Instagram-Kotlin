@@ -1,11 +1,15 @@
 package com.example.insta.data.model
 
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
 enum class PostType { POST, REEL }
 
 enum class NotificationType { LIKE, COMMENT, FOLLOW }
 
+@Entity(tableName = "users")
 data class User(
-    val id: String,
+    @PrimaryKey val id: String,
     val username: String,
     val displayName: String,
     val bio: String = "",
@@ -18,8 +22,9 @@ data class User(
     val postsCount: Int = 0,
 )
 
+@Entity(tableName = "posts")
 data class Post(
-    val id: String,
+    @PrimaryKey val id: String,
     val userId: String,
     val type: PostType = PostType.POST,
     val gradientIndex: Int = 0,
@@ -32,16 +37,18 @@ data class Post(
     val isSaved: Boolean = false,
 )
 
+@Entity(tableName = "stories")
 data class Story(
-    val id: String,
+    @PrimaryKey val id: String,
     val userId: String,
     val gradientIndex: Int = 0,
     val caption: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
 )
 
+@Entity(tableName = "comments")
 data class Comment(
-    val id: String,
+    @PrimaryKey val id: String,
     val postId: String,
     val userId: String,
     val text: String,
@@ -49,20 +56,22 @@ data class Comment(
     val createdAt: Long = System.currentTimeMillis(),
 )
 
+@Entity(tableName = "messages")
 data class Message(
-    val id: String,
+    @PrimaryKey val id: String,
     val threadUserId: String,
     val fromMe: Boolean,
     val text: String,
     val createdAt: Long = System.currentTimeMillis(),
 )
 
+@Entity(tableName = "notifications")
 data class NotificationItem(
-    val id: String,
+    @PrimaryKey val id: String,
     val type: NotificationType,
     val actorUserId: String,
     val postId: String? = null,
     val text: String,
     val createdAt: Long = System.currentTimeMillis(),
-    val read: Boolean = false,
+    val isRead: Boolean = false,
 )

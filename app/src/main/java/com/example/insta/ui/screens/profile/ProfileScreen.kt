@@ -44,7 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.collectAsState
 import com.example.insta.data.model.PostType
 import com.example.insta.data.model.User
 import com.example.insta.ui.LocalAppContainer
@@ -64,9 +64,9 @@ fun ProfileScreen(
     onOpenChat: (String) -> Unit,
 ) {
     val container = LocalAppContainer.current
-    val users by container.repository.users.collectAsStateWithLifecycle()
-    val posts by container.repository.posts.collectAsStateWithLifecycle()
-    val currentId by container.repository.currentUserId.collectAsStateWithLifecycle()
+    val users by container.repository.users.collectAsState(initial = emptyList())
+    val posts by container.repository.posts.collectAsState(initial = emptyList())
+    val currentId by container.repository.currentUserId.collectAsState()
 
     val user = remember(users, userId, currentId) {
         if (userId == null) users.firstOrNull { it.id == currentId }

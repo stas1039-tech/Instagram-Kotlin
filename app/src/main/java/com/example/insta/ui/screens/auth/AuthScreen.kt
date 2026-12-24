@@ -22,6 +22,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +41,7 @@ import com.example.insta.ui.theme.TricolorRed
 @Composable
 fun AuthScreen(onLoggedIn: () -> Unit) {
     val container = LocalAppContainer.current
+    val users by container.repository.users.collectAsState(initial = emptyList())
     var mode by remember { mutableStateOf<Mode>(Mode.Login) }
     var username by remember { mutableStateOf("") }
     var displayName by remember { mutableStateOf("") }
@@ -106,7 +108,7 @@ fun AuthScreen(onLoggedIn: () -> Unit) {
                 if (name.isEmpty()) {
                     error = "Введите имя пользователя"
                 } else if (mode == Mode.Login) {
-                    val user = container.repository.users.value.firstOrNull { it.username == name }
+                    val user = users.firstOrNull { it.username == name }
                     if (user != null) {
                         container.login(user.id)
                         onLoggedIn()

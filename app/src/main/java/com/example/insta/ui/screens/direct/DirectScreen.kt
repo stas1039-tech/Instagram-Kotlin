@@ -26,7 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.collectAsState
 import com.example.insta.data.model.User
 import com.example.insta.ui.LocalAppContainer
 import com.example.insta.ui.components.Avatar
@@ -35,8 +35,8 @@ import com.example.insta.ui.util.timeAgo
 @Composable
 fun DirectScreen(onBack: () -> Unit, onOpenChat: (String) -> Unit) {
     val container = LocalAppContainer.current
-    val messages by container.repository.messages.collectAsStateWithLifecycle()
-    val users by container.repository.users.collectAsStateWithLifecycle()
+    val messages by container.repository.messages.collectAsState(initial = emptyList())
+    val users by container.repository.users.collectAsState(initial = emptyList())
 
     val threads = remember(messages, users) {
         messages

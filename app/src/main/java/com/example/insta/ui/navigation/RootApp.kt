@@ -29,7 +29,7 @@ fun RootApp() {
     var loaded by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        container.restoreSession()
+        container.init()
         loaded = true
     }
 

@@ -35,7 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.collectAsState
 import com.example.insta.data.model.Post
 import com.example.insta.data.model.PostType
 import com.example.insta.data.model.User
@@ -48,8 +48,8 @@ import com.example.insta.ui.util.formatCount
 @Composable
 fun ReelsScreen(onOpenProfile: (String) -> Unit) {
     val container = LocalAppContainer.current
-    val posts by container.repository.posts.collectAsStateWithLifecycle()
-    val users by container.repository.users.collectAsStateWithLifecycle()
+    val posts by container.repository.posts.collectAsState(initial = emptyList())
+    val users by container.repository.users.collectAsState(initial = emptyList())
 
     val reels = remember(posts) { posts.filter { it.type == PostType.REEL } }
     val userById = remember(users) { users.associateBy { it.id } }

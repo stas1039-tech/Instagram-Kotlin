@@ -34,7 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.collectAsState
 import com.example.insta.ui.LocalAppContainer
 import com.example.insta.ui.components.Avatar
 import com.example.insta.ui.theme.TricolorBlue
@@ -42,8 +42,8 @@ import com.example.insta.ui.theme.TricolorBlue
 @Composable
 fun ChatScreen(userId: String, onBack: () -> Unit) {
     val container = LocalAppContainer.current
-    val users by container.repository.users.collectAsStateWithLifecycle()
-    val allMessages by container.repository.messages.collectAsStateWithLifecycle()
+    val users by container.repository.users.collectAsState(initial = emptyList())
+    val allMessages by container.repository.messages.collectAsState(initial = emptyList())
     val messages = remember(allMessages, userId) { allMessages.filter { it.threadUserId == userId } }
     val user = remember(users, userId) { users.firstOrNull { it.id == userId } }
     var text by remember { mutableStateOf("") }

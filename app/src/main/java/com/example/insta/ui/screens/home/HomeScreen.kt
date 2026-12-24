@@ -45,7 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.collectAsState
 import com.example.insta.data.model.Post
 import com.example.insta.data.model.PostType
 import com.example.insta.data.model.Story
@@ -68,10 +68,10 @@ fun HomeScreen(
     onOpenDirect: () -> Unit,
 ) {
     val container = LocalAppContainer.current
-    val posts by container.repository.posts.collectAsStateWithLifecycle()
-    val users by container.repository.users.collectAsStateWithLifecycle()
-    val stories by container.repository.stories.collectAsStateWithLifecycle()
-    val selfId by container.repository.currentUserId.collectAsStateWithLifecycle()
+    val posts by container.repository.posts.collectAsState(initial = emptyList())
+    val users by container.repository.users.collectAsState(initial = emptyList())
+    val stories by container.repository.stories.collectAsState(initial = emptyList())
+    val selfId by container.repository.currentUserId.collectAsState()
 
     val userById = remember(users) { users.associateBy { it.id } }
     val self = userById[selfId]

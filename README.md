@@ -25,7 +25,7 @@
 - Kotlin 2.2, Jetpack Compose (Material 3), Compose Navigation
 - AGP 9.2, Gradle 9.4, compileSdk 37, minSdk 24 (Android 7.0+)
 - DataStore Preferences, Coroutines/Flow
-- In-memory репозиторий (MVP); далее — Room + сетевой бэкенд
+- **Room (SQLite)** — таблицы users, posts, stories, comments, messages, notifications (KSP)
 
 ## Сборка
 
@@ -50,7 +50,7 @@ app/src/main/java/com/example/insta/
 
 ## Roadmap (улучшения)
 
-- [ ] Room для локального хранения
+- [x] Room для локального хранения (SQLite)
 - [ ] Реальный бэкенд (Ktor/Firebase) и загрузка фото
 - [ ] Редактирование профиля, сохранённые, настройки
 - [ ] Push-уведомления, live-чат

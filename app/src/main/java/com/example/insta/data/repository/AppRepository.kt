@@ -1,55 +1,49 @@
 package com.example.insta.data.repository
 
-import com.example.insta.data.SeedData
+import com.example.insta.data.local.AppDatabase
 import com.example.insta.data.model.Comment
 import com.example.insta.data.model.Message
 import com.example.insta.data.model.NotificationItem
-import com.example.insta.data.model.NotificationType
 import com.example.insta.data.model.Post
 import com.example.insta.data.model.PostType
 import com.example.insta.data.model.Story
 import com.example.insta.data.model.User
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.util.UUID
 
 /**
- * Единый in-memory источник данных. На MVP работает офлайн на сид-данных;
- * позднее сюда подключается Room + сетевой бэкенд без изменения интерфейса.
+ * Единая точка доступа к данным поверх SQLite (Room).
+ * Чтение — реактивные Flow из БД; запись — через внутренний scope (Dispatcher.IO),
+ * поэтому сигнатуры методов остаются синхронными для UI.
  */
-class AppRepository {
+class AppRepository(private val db: AppDatabase) {
 
-    private val _users = MutableStateFlow(SeedData.users)
-    val users: StateFlow<List<User>> = _users.asStateFlow()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    private val _posts = MutableStateFlow(SeedData.posts)
-    val posts: StateFlow<List<Post>> = _posts.asStateFlow()
-
-    private val _stories = MutableStateFlow(SeedData.stories)
-    val stories: StateFlow<List<Story>> = _stories.asStateFlow()
-
-    private val _notifications = MutableStateFlow(SeedData.notifications)
-    val notifications: StateFlow<List<NotificationItem>> = _notifications.asStateFlow()
-
-    private val _comments = MutableStateFlow(SeedData.comments)
-    val comments: StateFlow<List<Comment>> = _comments.asStateFlow()
-
-    private val _messages = MutableStateFlow(SeedData.messages)
-    val messages: StateFlow<List<Message>> = _messages.asStateFlow()
+    val users: Flow<List<User>> = db.userDao().all()
+    val posts: Flow<List<Post>> = db.postDao().allOrdered()
+    val stories: Flow<List<Story>> = db.storyDao().all()
+    val notifications: Flow<List<NotificationItem>> = db.notificationDao().allOrdered()
+    val comments: Flow<List<Comment>> = db.commentDao().all()
+    val messages: Flow<List<Message>> = db.messageDao().all()
 
     private val _currentUserId = MutableStateFlow<String?>(null)
     val currentUserId: StateFlow<String?> = _currentUserId.asStateFlow()
 
-    fun userById(id: String?): User? = _users.value.firstOrNull { it.id == id }
-
-    val currentUser: User?
-        get() = userById(_currentUserId.value)
-
     // ----- Аутентификация -----
     fun login(userId: String) {
         _currentUserId.value = userId
+    }
+
+    fun logout() {
+        _currentUserId.value = null
     }
 
     fun signUp(username: String, displayName: String): User {
@@ -58,102 +52,69 @@ class AppRepository {
             username = username,
             displayName = displayName,
             isSelf = true,
-            gradientIndex = _users.value.size % 12,
+            gradientIndex = (System.currentTimeMillis() % 12).toInt(),
         )
-        _users.update { listOf(user) + it }
         _currentUserId.value = user.id
+        scope.launch { db.userDao().insert(user) }
         return user
     }
 
-    fun logout() {
-        _currentUserId.value = null
-    }
-
-    // ----- Социальные действия -----
+    // ----- Социальные действия (fire-and-forget) -----
     fun toggleLike(postId: String) {
-        _posts.update { list ->
-            list.map {
-                if (it.id == postId) {
-                    it.copy(
-                        isLiked = !it.isLiked,
-                        likeCount = it.likeCount + if (it.isLiked) -1 else 1,
-                    )
-                } else it
-            }
-        }
+        scope.launch { db.postDao().toggleLike(postId) }
     }
 
     fun toggleSave(postId: String) {
-        _posts.update { list ->
-            list.map { if (it.id == postId) it.copy(isSaved = !it.isSaved) else it }
-        }
+        scope.launch { db.postDao().toggleSave(postId) }
     }
 
     fun toggleFollow(userId: String) {
-        _users.update { list ->
-            list.map {
-                if (it.id == userId) {
-                    it.copy(
-                        isFollowing = !it.isFollowing,
-                        followersCount = it.followersCount + if (it.isFollowing) -1 else 1,
-                    )
-                } else it
-            }
-        }
+        scope.launch { db.userDao().toggleFollow(userId) }
     }
 
     fun addComment(postId: String, userId: String, text: String) {
-        val comment = Comment(
-            id = UUID.randomUUID().toString(),
-            postId = postId,
-            userId = userId,
-            text = text,
-        )
-        _comments.update { it + comment }
-        _posts.update { list ->
-            list.map { if (it.id == postId) it.copy(commentCount = it.commentCount + 1) else it }
+        scope.launch {
+            db.commentDao().insert(
+                Comment(
+                    id = UUID.randomUUID().toString(),
+                    postId = postId,
+                    userId = userId,
+                    text = text,
+                )
+            )
+            db.postDao().incrementCommentCount(postId)
         }
     }
 
     fun sendMessage(threadUserId: String, text: String) {
-        _messages.update {
-            it + Message(
-                id = UUID.randomUUID().toString(),
-                threadUserId = threadUserId,
-                fromMe = true,
-                text = text,
+        scope.launch {
+            db.messageDao().insert(
+                Message(
+                    id = UUID.randomUUID().toString(),
+                    threadUserId = threadUserId,
+                    fromMe = true,
+                    text = text,
+                )
             )
         }
     }
 
     fun markNotificationsRead() {
-        _notifications.update { list -> list.map { it.copy(read = true) } }
+        scope.launch { db.notificationDao().markAllRead() }
     }
 
     fun createPost(caption: String, gradientIndex: Int, type: PostType, userId: String) {
-        val post = Post(
-            id = UUID.randomUUID().toString(),
-            userId = userId,
-            type = type,
-            gradientIndex = gradientIndex,
-            caption = caption,
-        )
-        _posts.update { listOf(post) + it }
-        _users.update { list ->
-            list.map { if (it.id == userId) it.copy(postsCount = it.postsCount + 1) else it }
+        scope.launch {
+            db.postDao().insert(
+                Post(
+                    id = UUID.randomUUID().toString(),
+                    userId = userId,
+                    type = type,
+                    gradientIndex = gradientIndex,
+                    caption = caption,
+                )
+            )
+            db.userDao().incrementPostsCount(userId)
         }
     }
-
-    fun createStory(userId: String, gradientIndex: Int, caption: String?) {
-        val story = Story(
-            id = UUID.randomUUID().toString(),
-            userId = userId,
-            gradientIndex = gradientIndex,
-            caption = caption,
-        )
-        _stories.update { listOf(story) + it }
-    }
-
-    fun messagesWith(userId: String): List<Message> =
-        _messages.value.filter { it.threadUserId == userId }.sortedBy { it.createdAt }
 }

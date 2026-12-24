@@ -45,7 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.collectAsState
 import com.example.insta.data.model.Post
 import com.example.insta.data.model.User
 import com.example.insta.ui.LocalAppContainer
@@ -63,10 +63,10 @@ fun PostDetailScreen(
     onOpenProfile: (String) -> Unit,
 ) {
     val container = LocalAppContainer.current
-    val posts by container.repository.posts.collectAsStateWithLifecycle()
-    val users by container.repository.users.collectAsStateWithLifecycle()
-    val allComments by container.repository.comments.collectAsStateWithLifecycle()
-    val currentId by container.repository.currentUserId.collectAsStateWithLifecycle()
+    val posts by container.repository.posts.collectAsState(initial = emptyList())
+    val users by container.repository.users.collectAsState(initial = emptyList())
+    val allComments by container.repository.comments.collectAsState(initial = emptyList())
+    val currentId by container.repository.currentUserId.collectAsState()
 
     val post = remember(posts, postId) { posts.firstOrNull { it.id == postId } }
     if (post == null) {

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.insta.data.local.AppDatabase
 import com.example.insta.data.repository.AppRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -16,10 +17,28 @@ private val Context.dataStore by preferencesDataStore(name = "insta_prefs")
 
 class AppContainer(private val context: Context) {
 
-    val repository = AppRepository()
+    private val database = AppDatabase.getInstance(context)
+    val repository = AppRepository(database)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    suspend fun restoreSession() {
+    /** Первичная инициализация: сид-данные (если БД пустая) + восстановление сессии. */
+    suspend fun init() {
+        seedIfEmpty()
+        restoreSession()
+    }
+
+    private suspend fun seedIfEmpty() {
+        if (database.userDao().count() == 0) {
+            database.userDao().insertAll(SeedData.users)
+            database.postDao().insertAll(SeedData.posts)
+            database.storyDao().insertAll(SeedData.stories)
+            database.commentDao().insertAll(SeedData.comments)
+            database.messageDao().insertAll(SeedData.messages)
+            database.notificationDao().insertAll(SeedData.notifications)
+        }
+    }
+
+    private suspend fun restoreSession() {
         val id = context.dataStore.data.map { it[SESSION_KEY] }.first()
         if (!id.isNullOrEmpty()) repository.login(id)
     }

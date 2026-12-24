@@ -42,7 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.collectAsState
 import com.example.insta.data.model.PostType
 import com.example.insta.data.model.User
 import com.example.insta.ui.LocalAppContainer
@@ -58,8 +58,8 @@ fun ExploreScreen(
     onOpenDirect: () -> Unit,
 ) {
     val container = LocalAppContainer.current
-    val posts by container.repository.posts.collectAsStateWithLifecycle()
-    val users by container.repository.users.collectAsStateWithLifecycle()
+    val posts by container.repository.posts.collectAsState(initial = emptyList())
+    val users by container.repository.users.collectAsState(initial = emptyList())
     var query by remember { mutableStateOf("") }
 
     Column(Modifier.fillMaxSize()) {

@@ -34,7 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.collectAsState
 import com.example.insta.ui.LocalAppContainer
 import com.example.insta.ui.components.Avatar
 import com.example.insta.ui.theme.TricolorBlue
@@ -45,8 +45,8 @@ import kotlinx.coroutines.delay
 @Composable
 fun StoryViewerScreen(userId: String, onBack: () -> Unit) {
     val container = LocalAppContainer.current
-    val stories by container.repository.stories.collectAsStateWithLifecycle()
-    val users by container.repository.users.collectAsStateWithLifecycle()
+    val stories by container.repository.stories.collectAsState(initial = emptyList())
+    val users by container.repository.users.collectAsState(initial = emptyList())
     val user = remember(users, userId) { users.firstOrNull { it.id == userId } }
     val userStories = remember(stories, userId) { stories.filter { it.userId == userId } }
 
