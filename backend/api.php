@@ -37,8 +37,45 @@ function uid(): string {
     return bin2hex(random_bytes(16));
 }
 
+/**
+ * Защита от наплыва запросов: скользящее окно по IP (файловый счётчик).
+ * При превышении лимита возвращает 429, чтобы сервер не падал под нагрузкой.
+ */
+function rate_limit(int $limit = 120, int $windowSec = 60): void {
+    $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    $dir = __DIR__ . '/data';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0775, true);
+    }
+    $file = $dir . '/' . md5($ip) . '.json';
+    $fp = @fopen($file, 'c+');
+    if ($fp === false) {
+        return;
+    }
+    $times = [];
+    if (flock($fp, LOCK_EX)) {
+        $raw = (string) stream_get_contents($fp);
+        $dec = json_decode($raw, true);
+        $times = is_array($dec) ? $dec : [];
+        $now = time();
+        $times = array_values(array_filter($times, fn($t) => $t > $now - $windowSec));
+        $times[] = $now;
+        ftruncate($fp, 0);
+        rewind($fp);
+        fwrite($fp, json_encode($times));
+        flock($fp, LOCK_UN);
+    }
+    fclose($fp);
+    if (count($times) > $limit) {
+        header('Retry-After: ' . $windowSec);
+        out(['error' => 'Слишком много запросов. Попробуйте позже.'], 429);
+    }
+}
+
 $action = $_GET['action'] ?? '';
 $b = body();
+
+rate_limit();
 
 try {
     $pdo = db();
