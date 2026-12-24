@@ -72,9 +72,46 @@ function rate_limit(int $limit = 120, int $windowSec = 60): void {
     }
 }
 
+/**
+ * Глобальный лимит: суммарный поток запросов со всех IP.
+ * Защищает сервер от массового наплыва (когда много разных пользователей
+ * одновременно). При превышении — 503.
+ */
+function global_rate_limit(int $limit = 600, int $windowSec = 60): void {
+    $file = __DIR__ . '/data/_global.json';
+    $fp = @fopen($file, 'c+');
+    if ($fp === false) {
+        return;
+    }
+    $window = intdiv(time(), $windowSec);
+    $count = 0;
+    if (flock($fp, LOCK_EX)) {
+        $raw = (string) stream_get_contents($fp);
+        $dec = json_decode($raw, true);
+        $w = is_array($dec) && isset($dec['w']) ? (int) $dec['w'] : 0;
+        $c = is_array($dec) && isset($dec['c']) ? (int) $dec['c'] : 0;
+        if ($w !== $window) {
+            $w = $window;
+            $c = 0;
+        }
+        $c++;
+        ftruncate($fp, 0);
+        rewind($fp);
+        fwrite($fp, json_encode(['w' => $w, 'c' => $c]));
+        flock($fp, LOCK_UN);
+        $count = $c;
+    }
+    fclose($fp);
+    if ($count > $limit) {
+        header('Retry-After: ' . $windowSec);
+        out(['error' => 'Сервер перегружен. Попробуйте позже.'], 503);
+    }
+}
+
 $action = $_GET['action'] ?? '';
 $b = body();
 
+global_rate_limit();
 rate_limit();
 
 try {
