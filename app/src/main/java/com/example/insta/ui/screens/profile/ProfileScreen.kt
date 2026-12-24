@@ -26,10 +26,12 @@ import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -62,6 +64,7 @@ fun ProfileScreen(
     onOpenPost: (String) -> Unit,
     onLogout: () -> Unit,
     onOpenChat: (String) -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     val container = LocalAppContainer.current
     val users by container.repository.users.collectAsState(initial = emptyList())
@@ -99,6 +102,7 @@ fun ProfileScreen(
                 onToggleFollow = { container.repository.toggleFollow(user.id) },
                 onOpenChat = { onOpenChat(user.id) },
                 onLogout = onLogout,
+                onOpenSettings = onOpenSettings,
             )
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
@@ -145,6 +149,7 @@ private fun ProfileHeader(
     onToggleFollow: () -> Unit,
     onOpenChat: () -> Unit,
     onLogout: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -163,6 +168,16 @@ private fun ProfileHeader(
                     tint = TricolorBlue,
                     modifier = Modifier.size(16.dp).padding(start = 4.dp),
                 )
+            }
+            Spacer(Modifier.weight(1f))
+            if (isSelf) {
+                IconButton(onClick = onOpenSettings, modifier = Modifier.size(32.dp)) {
+                    Icon(
+                        Icons.Outlined.Settings, "Настройки",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
         }
         if (user.bio.isNotEmpty()) {

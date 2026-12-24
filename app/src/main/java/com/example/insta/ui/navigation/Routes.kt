@@ -14,6 +14,7 @@ object Routes {
     const val CHAT = "chat/{userId}"
     const val NOTIFICATIONS = "notifications"
     const val PROFILE_USER = "user/{userId}"
+    const val SETTINGS = "settings"
 
     fun story(userId: String) = "story/$userId"
     fun post(postId: String) = "post/$postId"

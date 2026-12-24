@@ -16,6 +16,7 @@ import com.example.insta.ui.screens.notifications.NotificationsScreen
 import com.example.insta.ui.screens.post.PostDetailScreen
 import com.example.insta.ui.screens.profile.ProfileScreen
 import com.example.insta.ui.screens.reels.ReelsScreen
+import com.example.insta.ui.screens.settings.SettingsScreen
 import com.example.insta.ui.screens.story.StoryViewerScreen
 
 @Composable
@@ -69,6 +70,7 @@ fun AppNavHost(
                         popUpTo(0) { inclusive = true }
                     }
                 },
+                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
             )
         }
         composable(
@@ -82,6 +84,7 @@ fun AppNavHost(
                 onOpenPost = { postId -> navController.navigate(Routes.post(postId)) },
                 onOpenChat = { id -> navController.navigate(Routes.chat(id)) },
                 onLogout = {},
+                onOpenSettings = {},
             )
         }
         composable(
@@ -117,6 +120,16 @@ fun AppNavHost(
         }
         composable(Routes.NOTIFICATIONS) {
             NotificationsScreen(onBack = { navController.popBackStack() })
+        }
+        composable(Routes.SETTINGS) {
+            SettingsScreen(
+                onBack = { navController.popBackStack() },
+                onLogout = {
+                    navController.navigate(Routes.AUTH) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                },
+            )
         }
     }
 }
