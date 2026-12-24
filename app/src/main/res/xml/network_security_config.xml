@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Разрешаем HTTP только для нашего бэкенда (пока не установлен SSL-сертификат). -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">stanlyash.ru</domain>
+        <domain includeSubdomains="true">37.140.192.54</domain>
+    </domain-config>
+</network-security-config>
