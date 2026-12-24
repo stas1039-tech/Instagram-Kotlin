@@ -9,6 +9,7 @@ build/
 .cxx
 *.apk
 *.aab
+backend/config.php
 *.keystore
 !debug.keystore
 app/release/
